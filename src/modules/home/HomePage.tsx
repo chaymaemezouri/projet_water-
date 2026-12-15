@@ -217,6 +217,93 @@ function Wave({ className = '' }: { className?: string }) {
   )
 }
 
+function nodePoint(index: number, radiusX: number, radiusY: number) {
+  const angle = ((-90 + index * 36) * Math.PI) / 180
+  return {
+    x: 50 + radiusX * Math.cos(angle),
+    y: 50 + radiusY * Math.sin(angle),
+  }
+}
+
+function Cycle() {
+  const [activeId, setActiveId] = useState(MODULES[0].id)
+  const active = MODULES.find((item) => item.id === activeId) ?? MODULES[0]
+
+  return (
+    <div className="home-orbit-layout">
+      <div className="home-orbit">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="safwa-cycle-plate" cx="50%" cy="40%" r="62%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="58%" stopColor="#e8f6f9" />
+              <stop offset="100%" stopColor="#c5e3eb" />
+            </radialGradient>
+            <linearGradient id="safwa-cycle-ring" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#8fd4e2" />
+              <stop offset="38%" stopColor="#0794B5" />
+              <stop offset="100%" stopColor="#054a62" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="50" cy="56" rx="40" ry="35" fill="rgb(0 53 74 / 0.14)" />
+          <ellipse cx="50" cy="50" rx="36.4" ry="32.4" fill="url(#safwa-cycle-plate)" />
+          <ellipse cx="50" cy="50" rx="38" ry="34" fill="none" stroke="url(#safwa-cycle-ring)" strokeWidth="2.6" />
+          <ellipse cx="50" cy="49.2" rx="36.5" ry="32.5" fill="none" stroke="#ffffff" strokeWidth="0.4" opacity="0.75" />
+          {MODULES.map((item, index) => {
+            const point = nodePoint(index, 38, 34)
+            const active = item.id === activeId
+            return (
+              <line
+                key={item.id}
+                x1="50"
+                y1="50"
+                x2={point.x}
+                y2={point.y}
+                stroke={active ? '#F47735' : '#007B9C'}
+                strokeWidth={active ? 0.9 : 0.45}
+                strokeLinecap="round"
+              />
+            )
+          })}
+        </svg>
+        <div className="home-orbit-core">SAFWA</div>
+        {MODULES.map((item, index) => {
+          const point = nodePoint(index, 38, 34)
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`home-orbit-node${item.id === activeId ? ' is-active' : ''}`}
+              style={{ left: `${point.x}%`, top: `${point.y}%` }}
+              aria-pressed={item.id === activeId}
+              aria-controls="cycle-panel"
+              onClick={() => setActiveId(item.id)}
+            >
+              <span className="home-orbit-index">{item.number}</span>
+              {item.verb}
+            </button>
+          )
+        })}
+      </div>
+      <article className="home-orbit-panel" id="cycle-panel" aria-live="polite">
+        <p className="home-orbit-kicker">
+          <span>{active.number} · {active.verb}</span>
+          <span>{active.to ? 'Disponible' : 'À venir'}</span>
+        </p>
+        <h3>{active.title}</h3>
+        <p>{active.summary}</p>
+        <ul>
+          {active.points.map((point) => <li key={point}>{point}</li>)}
+        </ul>
+        <p className="home-orbit-note">{active.note}</p>
+        {active.to
+          ? <Link className="home-orbit-link" to={active.to}>Accéder au module</Link>
+          : <a className="home-orbit-link" href={`#${active.id}`}>Voir la fiche</a>}
+      </article>
+    </div>
+  )
+}
+
 function ModuleMenu({ onPick }: { onPick?: () => void }) {
   return (
     <div className="home-nav-sub" role="group" aria-label="Les dix modules">
@@ -455,19 +542,10 @@ export function HomePage() {
 
         <section className="home-section home-section-mist" id="fonctionnalites">
           <div className="home-wrap">
-            <p className="home-eyebrow">Chaîne</p>
-            <h2>Dix actions, une seule chaîne.</h2>
-            <p className="home-intro">Chaque action mène au module correspondant. Le rôle, les fonctions et le statut se lisent dans la grille.</p>
-            <ol className="home-chain">
-              {MODULES.map((module) => (
-                <li key={module.id}>
-                  <a href={`#${module.id}`}>
-                    <span>{module.number}</span>
-                    {module.verb}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <p className="home-eyebrow">Cycle</p>
+            <h2>Dix actions, un même cycle.</h2>
+            <p className="home-intro">Choisissez une action pour lire son rôle. La fiche détaillée reste dans la grille des modules.</p>
+            <Cycle />
           </div>
         </section>
 
