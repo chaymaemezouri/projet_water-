@@ -1,135 +1,136 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Activity, Bell, Brain, ChartLine, Compass, Database, Droplets, Eye,
-  FileText, Layers, Map, Menu, Radio, Waypoints, X,
+  Activity, CloudRain, Compass, Droplets, FlaskConical, Gauge, Leaf, Map, Menu, Network, Waypoints, X,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import './home.css'
 
 const NAV = [
   { id: 'accueil', href: '#accueil', label: 'Accueil' },
-  { id: 'a-propos', href: '#a-propos', label: 'À propos' },
+  { id: 'ecosysteme', href: '#ecosysteme', label: 'Écosystème' },
   { id: 'modules', href: '#modules', label: 'Nos modules' },
   { id: 'fonctionnalites', href: '#fonctionnalites', label: 'Fonctionnalités' },
   { id: 'contact', href: '#contact', label: 'Contact' },
 ] as const
 
-const VALUES = [
+type Dimension = {
+  id: string
+  verb: string
+  title: string
+  text: string
+  points: string[]
+  icon: LucideIcon
+  to?: string
+}
+
+const DIMENSIONS: Dimension[] = [
   {
-    icon: Database,
-    title: 'Centralisation des données',
-    text: 'Ressources, mesures, ouvrages et documents de travail réunis dans le même environnement.',
+    id: 'dim-01',
+    verb: 'Prévoir',
+    title: 'Prévision météorologique et hydrologique',
+    text: 'Prévision des précipitations, analyse climatique, estimation du ruissellement, des infiltrations et des apports hydriques. Anticipation des épisodes de sécheresse et des inondations.',
+    points: ['Prévision des précipitations et analyse climatique', 'Ruissellement, infiltrations et apports hydriques', 'Anticipation des sécheresses et des inondations'],
+    icon: CloudRain,
   },
   {
-    icon: Radio,
-    title: 'Surveillance intelligente',
-    text: 'Paramètres, niveaux et alertes suivis pour repérer plus tôt ce qui s’écarte du jeu observé.',
+    id: 'dim-02',
+    verb: 'Observer',
+    title: 'Surveillance et cartographie des ressources en eau',
+    text: 'Suivi des eaux de surface (rivières, oueds, barrages, lacs et retenues) et des eaux souterraines (nappes phréatiques et aquifères), avec cartographie SIG et données satellitaires.',
+    points: ['Eaux de surface : rivières, oueds, barrages, lacs et retenues', 'Eaux souterraines : nappes phréatiques et aquifères', 'Cartographie SIG et données satellitaires'],
+    icon: Map,
   },
   {
-    icon: Compass,
-    title: 'Aide à la décision',
-    text: 'Tableaux, scénarios et lectures croisées pour éclairer un choix, sans le remplacer.',
-  },
-]
-
-const QUALITY_CAPS = [
-  'Surveillance des paramètres physiques, chimiques et microbiologiques.',
-  'Gestion des prélèvements.',
-  'Analyses de laboratoire.',
-  'Évaluation de la conformité.',
-  'Indices de qualité.',
-  'Détection des anomalies.',
-  'Suivi des contaminations.',
-  'Prévisions et analyses intelligentes.',
-]
-
-const STORAGE_CAPS = [
-  'Gestion des barrages et réservoirs.',
-  'Surveillance des niveaux d’eau.',
-  'Suivi des volumes et capacités.',
-  'Gestion des apports et sorties.',
-  'Analyse des pertes.',
-  'Disponibilité des réserves.',
-  'Prévisions de stockage.',
-  'Simulation et optimisation.',
-]
-
-const FEATURES = [
-  { icon: Map, title: 'Cartographie géographique', text: 'Carte des ressources, des ouvrages et des stations du territoire de démonstration.', to: '/map' },
-  { icon: Database, title: 'Data Center', text: 'Import et export CSV, JSON et Excel, avec correspondance des colonnes.', to: '/data-center' },
-  { icon: Radio, title: 'Stations et capteurs', text: 'Inventaire des stations. Une mesure simulée n’interroge aucun équipement.', to: '/iot' },
-  { icon: ChartLine, title: 'Analyse et visualisation', text: 'Séries, statistiques et corrélations. Une corrélation n’établit pas une causalité.', to: '/analytics' },
-  { icon: Brain, title: 'Intelligence artificielle', text: 'Catalogue de démonstration. Chaque résultat simulé reste soumis à une validation humaine.', to: '/ai' },
-  { icon: Activity, title: 'Détection des anomalies', text: 'Repérage par règles sur les séries de mesures du jeu de démonstration.', to: '/quality/anomalies' },
-  { icon: Bell, title: 'Alertes et risques', text: 'Suivi des alertes et des incidents, en qualité, en stockage et entre les deux.', to: '/alerts' },
-  { icon: Waypoints, title: 'Simulation et aide à la décision', text: 'Scénarios et hypothèses. Aucune commande n’est envoyée à un ouvrage.', to: '/scenarios' },
-  { icon: FileText, title: 'Rapports et tableaux de bord', text: 'Synthèses consultables et exportables, sans valeur de document réglementaire.', to: '/reports' },
-]
-
-const SCOPE = [
-  { value: '20', label: 'Ressources', to: '/quality/resources' },
-  { value: '8', label: 'Barrages', to: '/storage/dams' },
-  { value: '12', label: 'Réservoirs', to: '/storage/reservoirs' },
-  { value: '29', label: 'Stations', to: '/iot' },
-]
-
-const SITUATIONS = [
-  {
-    tone: 'quality',
-    kicker: 'Qualité',
-    title: 'Une ressource à surveiller',
-    text: 'Certaines retenues du jeu sortent du référentiel fictif. L’indice signale un écart. Il ne conclut pas à un usage.',
-    to: '/quality',
-    label: 'Ouvrir la qualité',
-  },
-  {
-    tone: 'storage',
-    kicker: 'Stockage',
-    title: 'Une réserve qui se lit de près',
-    text: 'Le remplissage se suit ouvrage par ouvrage. Une réserve basse reste une alerte de démonstration, pas un ordre de manœuvre.',
+    id: 'dim-03',
+    verb: 'Évaluer',
+    title: 'Évaluation et gestion des réserves hydriques',
+    text: 'Évaluation des volumes disponibles, suivi des niveaux des barrages et des nappes, estimation de leur recharge, bilans hydriques et prévision de l’évolution des réserves.',
+    points: ['Volumes disponibles et niveaux des barrages et des nappes', 'Recharge et bilans hydriques', 'Prévision de l’évolution des réserves'],
+    icon: Gauge,
     to: '/storage',
-    label: 'Ouvrir le stockage',
   },
   {
-    tone: 'water',
-    kicker: 'Lecture croisée',
-    title: 'Le volume seul ne suffit pas',
-    text: 'La vue intégrée rapproche le stock et la qualité pour estimer une disponibilité, sans autoriser un usage.',
-    to: '/integrated',
-    label: 'Ouvrir la vue intégrée',
+    id: 'dim-04',
+    verb: 'Mobiliser',
+    title: 'Mobilisation et exploitation des ressources en eau',
+    text: 'Gestion des captages, forages, pompages, prélèvements, transferts entre bassins et allocation des ressources selon les besoins et les disponibilités.',
+    points: ['Captages, forages, pompages et prélèvements', 'Transferts entre bassins', 'Allocation selon les besoins et les disponibilités'],
+    icon: Waypoints,
+  },
+  {
+    id: 'dim-05',
+    verb: 'Contrôler',
+    title: 'Surveillance et contrôle de la qualité de l’eau',
+    text: 'Surveillance physico-chimique, biologique et microbiologique, détection des polluants, identification des sources de contamination et génération d’alertes.',
+    points: ['Surveillance physico-chimique, biologique et microbiologique', 'Détection des polluants et des sources de contamination', 'Génération d’alertes'],
+    icon: Droplets,
+    to: '/quality',
+  },
+  {
+    id: 'dim-06',
+    verb: 'Traiter',
+    title: 'Traitement et potabilisation de l’eau',
+    text: 'Suivi des stations de traitement et d’épuration, contrôle des processus de filtration et de désinfection, optimisation des performances, gestion des eaux usées et de leur réutilisation.',
+    points: ['Stations de traitement et d’épuration', 'Filtration et désinfection', 'Eaux usées et réutilisation'],
+    icon: FlaskConical,
+  },
+  {
+    id: 'dim-07',
+    verb: 'Distribuer',
+    title: 'Gestion intelligente de la distribution',
+    text: 'Surveillance des réseaux, gestion des réservoirs et de la pression, détection des fuites, identification des pertes, optimisation de la distribution et continuité du service.',
+    points: ['Réseaux, réservoirs et pression', 'Détection des fuites et des pertes', 'Continuité du service'],
+    icon: Network,
+  },
+  {
+    id: 'dim-08',
+    verb: 'Consommer',
+    title: 'Suivi de la consommation et gestion de la demande',
+    text: 'Suivi des consommations domestiques, agricoles, industrielles et touristiques, analyse des usages, détection des consommations anormales, prévision de la demande et sensibilisation aux économies d’eau.',
+    points: ['Usages domestiques, agricoles, industriels et touristiques', 'Détection des consommations anormales', 'Prévision de la demande'],
+    icon: Activity,
+  },
+  {
+    id: 'dim-09',
+    verb: 'Optimiser',
+    title: 'Optimisation des usages et valorisation des ressources',
+    text: 'Optimisation de l’irrigation, gestion de la demande agricole et industrielle, réutilisation des eaux usées traitées, valorisation des ressources alternatives et optimisation de l’efficience hydrique.',
+    points: ['Irrigation et demande agricole et industrielle', 'Réutilisation des eaux usées traitées', 'Ressources alternatives et efficience hydrique'],
+    icon: Leaf,
+  },
+  {
+    id: 'dim-10',
+    verb: 'Décider',
+    title: 'Intelligence artificielle, jumeaux numériques et aide à la décision',
+    text: 'Centralisation des données, modélisation et simulation des systèmes hydriques, prévisions, scénarios de gestion, tableaux de bord territoriaux, alertes et aide à la gouvernance de l’eau.',
+    points: ['Modélisation et simulation des systèmes hydriques', 'Scénarios, tableaux de bord et alertes', 'Aide à la gouvernance de l’eau'],
+    icon: Compass,
   },
 ]
 
-const AUDIENCES = [
-  { title: 'Analyse de la qualité', text: 'Mesures, conformité, indices et anomalies sur les ressources suivies.', to: '/quality' },
-  { title: 'Exploitation des réserves', text: 'Niveaux, bilans, disponibilité et simulation des ouvrages.', to: '/storage' },
-  { title: 'Laboratoire', text: 'Prélèvements, échantillons et résultats d’analyses de démonstration.', to: '/quality/samples' },
-  { title: 'Pilotage', text: 'Tableau de bord, alertes et scénarios dans une même lecture.', to: '/app' },
+const TECH = [
+  { title: 'Intelligence artificielle', text: 'Prédiction, détection des anomalies et optimisation.' },
+  { title: 'Science des données', text: 'Intégration et lecture des données hydriques dans un même cadre.' },
+  { title: 'Internet des objets', text: 'Acquisition des mesures sur les ressources, les ouvrages et les réseaux.' },
+  { title: 'Systèmes d’information géographique', text: 'Cartographie et analyse spatiale des ressources.' },
+  { title: 'Analyse prédictive', text: 'Prévisions des apports, des réserves et de la demande.' },
+  { title: 'Aide à la décision', text: 'Scénarios et gouvernance, sans remplacer l’arbitrage humain.' },
 ]
 
-const STEPS = [
-  { icon: Droplets, title: 'Collecte des données', text: 'Mesures, prélèvements, niveaux et volumes entrent dans le même environnement.' },
-  { icon: Layers, title: 'Centralisation', text: 'Les informations qualité et stockage sont rassemblées par ressource et par ouvrage.' },
-  { icon: ChartLine, title: 'Analyse et traitement', text: 'Conformité, indices, bilans et statistiques rendent les séries lisibles.' },
-  { icon: Eye, title: 'Surveillance et anticipation', text: 'Anomalies, alertes et prévisions de démonstration signalent ce qui mérite attention.' },
-  { icon: Compass, title: 'Aide à la décision', text: 'La vue intégrée rapproche le volume disponible et les conditions de qualité.' },
-]
-
-const INNOVATION = [
-  { title: 'Surveillance fondée sur les données', text: 'Les tableaux s’appuient sur le jeu de mesures et de volumes chargé.' },
-  { title: 'Analyses prédictives', text: 'Les prévisions affichent leur méthode et restent des estimations de démonstration.' },
-  { title: 'Détection des anomalies', text: 'Des règles signalent les écarts. Elles ne remplacent pas une expertise.' },
-  { title: 'Visualisation géospatiale', text: 'La carte situe ressources, ouvrages et stations.' },
-  { title: 'Aide à la décision', text: 'Les scénarios restent des hypothèses, soumises à une lecture humaine.' },
-  { title: 'Surveillance intégrée', text: 'Qualité et stockage se lisent ensemble, sans conclure à un usage autorisé.' },
-]
+function nodePoint(index: number, radiusX: number, radiusY: number) {
+  const angle = ((-90 + index * 36) * Math.PI) / 180
+  return {
+    x: 50 + radiusX * Math.cos(angle),
+    y: 50 + radiusY * Math.sin(angle),
+  }
+}
 
 function Mark() {
   return (
     <svg className="home-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#123B5D" />
-      <path d="M16 5.5c3.8 4.8 6.6 7.8 6.6 11.4a6.6 6.6 0 1 1-13.2 0C9.4 13.3 12.2 10.3 16 5.5z" fill="#fff" />
-      <path d="M9 23.5h14" stroke="#16A6A1" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M16 4.5c4.2 5.2 7.2 8.4 7.2 12.4a7.2 7.2 0 1 1-14.4 0C8.8 12.9 11.8 9.7 16 4.5z" fill="#fff" />
+      <path d="M8 25.5c2.2 1.4 4.8 2.2 8 2.2s5.8-.8 8-2.2" stroke="#F47735" strokeWidth="1.7" strokeLinecap="round" fill="none" />
     </svg>
   )
 }
@@ -144,12 +145,66 @@ function LanguageSwitch() {
   )
 }
 
-function EntryLinks({ className = '' }: { className?: string }) {
+function Wave({ className = '' }: { className?: string }) {
   return (
-    <div className={className}>
-      <LanguageSwitch />
-      <Link className="home-btn home-btn-ghost" to="/app">Connexion</Link>
-      <Link className="home-btn home-btn-primary" to="/app">Accéder à la plateforme</Link>
+    <svg className={className} viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0 86C160 128 280 28 470 58C690 94 760 18 980 46C1160 68 1300 118 1440 78V150H0Z" />
+    </svg>
+  )
+}
+
+function Ecosystem() {
+  const [activeId, setActiveId] = useState(DIMENSIONS[0].id)
+  const active = DIMENSIONS.find((item) => item.id === activeId) ?? DIMENSIONS[0]
+
+  return (
+    <div className="home-orbit-layout">
+      <div className="home-orbit">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <ellipse cx="50" cy="50" rx="38" ry="34" fill="none" stroke="#0794B5" strokeWidth="0.35" />
+          {DIMENSIONS.map((item, index) => {
+            const point = nodePoint(index, 38, 34)
+            return (
+              <line
+                key={item.id}
+                x1="50"
+                y1="50"
+                x2={point.x}
+                y2={point.y}
+                stroke={item.id === activeId ? '#F47735' : '#007B9C'}
+                strokeWidth={item.id === activeId ? 0.7 : 0.35}
+              />
+            )
+          })}
+        </svg>
+        <div className="home-orbit-core">SAFWA</div>
+        {DIMENSIONS.map((item, index) => {
+          const point = nodePoint(index, 38, 34)
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`home-orbit-node${item.id === activeId ? ' is-active' : ''}`}
+              style={{ left: `${point.x}%`, top: `${point.y}%` }}
+              aria-pressed={item.id === activeId}
+              aria-controls="dimension-panel"
+              onClick={() => setActiveId(item.id)}
+            >
+              <span className="home-orbit-index">{String(index + 1).padStart(2, '0')}</span>
+              {item.verb}
+            </button>
+          )
+        })}
+      </div>
+      <article className="home-orbit-panel" id="dimension-panel" aria-live="polite">
+        <p className="home-status">{active.to ? 'Disponible' : 'Prévue'}</p>
+        <h3>{active.title}</h3>
+        <p>{active.text}</p>
+        <ul>
+          {active.points.map((point) => <li key={point}>{point}</li>)}
+        </ul>
+        {active.to ? <Link className="home-btn home-btn-coral" to={active.to}>Ouvrir dans la démonstration</Link> : null}
+      </article>
     </div>
   )
 }
@@ -212,10 +267,7 @@ export function HomePage() {
         <div className="home-wrap home-nav-inner">
           <a className="home-brand" href="#accueil" onClick={() => setOpen(false)}>
             <Mark />
-            <span>
-              <span className="home-brand-name">SAFWA</span>
-              <span className="home-brand-sub">Intelligent Water Management</span>
-            </span>
+            <span className="home-brand-name">SAFWA</span>
           </a>
           <nav className="home-nav-links" aria-label="Sections">
             {NAV.map((item) => (
@@ -224,199 +276,145 @@ export function HomePage() {
               </a>
             ))}
           </nav>
-          <EntryLinks className="home-nav-actions" />
-          <button
-            type="button"
-            className="home-nav-toggle"
-            aria-expanded={open}
-            aria-controls="menu-safwa"
-            onClick={() => setOpen((value) => !value)}
-          >
+          <div className="home-nav-actions">
+            <LanguageSwitch />
+            <Link className="home-nav-login" to="/app">Connexion</Link>
+            <Link className="home-btn home-btn-coral" to="/app">Accéder à la plateforme</Link>
+          </div>
+          <button className="home-nav-toggle" type="button" aria-expanded={open} aria-controls="menu-safwa" onClick={() => setOpen((value) => !value)}>
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            <span className="sr-only">{open ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
+            <span className="home-sr">{open ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
           </button>
         </div>
         <div id="menu-safwa" className="home-drawer" hidden={!open}>
-          <div className="home-wrap">
-            <nav aria-label="Sections">
-              {NAV.map((item) => (
-                <a key={item.id} href={item.href} className={active === item.id ? 'is-active' : undefined} onClick={() => { setActive(item.id); setOpen(false) }}>
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            <EntryLinks className="home-drawer-actions" />
-          </div>
+          <nav aria-label="Sections">
+            {NAV.map((item) => (
+              <a key={item.id} href={item.href} className={active === item.id ? 'is-active' : undefined} onClick={() => { setActive(item.id); setOpen(false) }}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <LanguageSwitch />
+          <Link className="home-nav-login" to="/app" onClick={() => setOpen(false)}>Connexion</Link>
+          <Link className="home-btn home-btn-coral" to="/app" onClick={() => setOpen(false)}>Accéder à la plateforme</Link>
         </div>
       </header>
 
       <main id="contenu">
         <section className="home-hero" id="accueil">
+          {/* Illustration remplaçable : public/home/hero-ecosystem.jpg */}
+          <img
+            className="home-hero-art"
+            src="/home/hero-ecosystem.jpg"
+            alt="Écosystème hydraulique illustré : barrage, station de traitement, réseaux, capteurs et supervision."
+            width="1920"
+            height="1080"
+          />
+          <div className="home-hero-shade" aria-hidden="true" />
+          <svg className="home-blob" viewBox="0 0 600 600" aria-hidden="true">
+            <path fill="currentColor" d="M140 70c90-50 210-20 270 70 70 100 40 230-50 300-110 80-250 40-310-60C0 250 40 130 140 70z" />
+          </svg>
+          <svg className="home-lines" viewBox="0 0 700 420" aria-hidden="true">
+            <path d="M0 180C140 140 220 230 380 170S620 90 700 150" />
+            <path d="M40 280C180 240 260 330 430 260" />
+          </svg>
+          <div className="home-sparks" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i />
+          </div>
           <div className="home-wrap home-hero-grid">
-            <div>
-              <p className="home-kicker">Écosystème intelligent de gestion de l'eau</p>
-              <h1>Une gestion intelligente de l'eau, pour des ressources mieux maîtrisées.</h1>
+            <div className="home-hero-copy">
+              <p className="home-kicker">Smart water management ecosystem</p>
+              <h1>De la pluie au consommateur.</h1>
+              <p className="home-subtitle">L’intelligence au service d’une gestion durable de l’eau.</p>
               <p className="home-lead">
-                SAFWA centralise la surveillance de la qualité de l'eau et la gestion des réserves dans un environnement numérique intelligent, permettant de mieux comprendre les ressources, anticiper les risques et accompagner la prise de décision.
+                SAFWA est un écosystème numérique intelligent qui centralise, analyse et orchestre les ressources hydriques, de leur observation jusqu’à leur utilisation finale.
               </p>
               <div className="home-hero-actions">
-                <Link className="home-btn home-btn-primary" to="/app">Découvrir la plateforme</Link>
-                <a className="home-btn home-btn-ghost" href="#modules">Explorer nos modules</a>
+                <a className="home-btn home-btn-coral" href="#fonctionnalites">Explorer SAFWA</a>
+                <a className="home-btn home-btn-line" href="#modules">Découvrir les modules</a>
               </div>
-              <p className="home-note">Environnement de démonstration. Les indicateurs posés sur le visuel sont illustratifs et ne décrivent pas un ouvrage réel.</p>
             </div>
-            <figure className="home-hero-visual">
-              <div className="home-hero-frame">
-                <img src="/home/hero-reservoir.jpg" alt="Retenue et barrage, photographie illustrative d'un paysage d'eau." width="1280" height="880" fetchPriority="high" />
-                <div className="home-console">
-                  <p className="home-console-kicker">Lecture illustrative du jeu de démonstration</p>
-                  <div className="home-console-grid">
-                    <div>
-                      <span>Remplissage</span>
-                      <strong>55,6 %</strong>
-                      <div className="home-fill" aria-hidden="true"><i style={{ width: '55.6%' }} /></div>
-                    </div>
-                    <div className="home-console-quality">
-                      <span>Indice de qualité</span>
-                      <strong>78</strong>
-                      <svg viewBox="0 0 120 28" aria-hidden="true">
-                        <polyline fill="none" stroke="currentColor" strokeWidth="2" points="0,20 16,18 32,19 48,14 64,15 80,10 96,12 120,6" />
-                      </svg>
-                    </div>
-                  </div>
-                  <ul>
-                    <li><span>Stations</span><strong>29</strong></li>
-                    <li><span>Disponible</span><strong>307,9 hm³</strong></li>
-                    <li><span>Alertes</span><strong>8</strong></li>
-                  </ul>
-                </div>
-              </div>
-              <span className="home-photo-tag">Visuel illustratif</span>
-            </figure>
           </div>
+          <Wave className="home-wave" />
         </section>
 
-        <section className="home-scope" aria-label="Périmètre de la démonstration">
+        <section className="home-section" id="ecosysteme">
           <div className="home-wrap">
-            <p>Périmètre du jeu arrêté au 13 décembre 2026</p>
-            <ul>
-              {SCOPE.map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to}>
-                    <strong>{item.value}</strong>
-                    <span>{item.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="home-section" id="a-propos">
-          <div className="home-wrap">
-            <p className="home-eyebrow">À propos</p>
-            <h2>Une plateforme, une vision intégrée de l'eau.</h2>
-            <p className="home-section-intro">
-              SAFWA est un écosystème numérique conçu pour centraliser les informations relatives aux ressources en eau, faciliter leur surveillance et améliorer leur gestion à travers des outils d'analyse, de visualisation et d'aide à la décision.
+            <p className="home-eyebrow">Vision</p>
+            <h2>Une gestion intelligente et intégrée de l’eau.</h2>
+            <p className="home-intro">
+              SAFWA relie l’observation des ressources, l’anticipation des disponibilités et l’orchestration du service, depuis la prévision des précipitations jusqu’à la consommation finale.
             </p>
-            <ul className="home-values">
-              {VALUES.map((item) => (
-                <li key={item.title}>
-                  <item.icon aria-hidden="true" />
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </li>
-              ))}
-            </ul>
+            <ol className="home-pillars">
+              <li>
+                <h3>Observer et comprendre.</h3>
+                <p>Eaux de surface, nappes, ouvrages et qualité lus dans le même cadre.</p>
+              </li>
+              <li>
+                <h3>Anticiper et optimiser.</h3>
+                <p>Apports, réserves, demande et usages préparés avant la décision.</p>
+              </li>
+              <li>
+                <h3>Orchestrer et décider.</h3>
+                <p>Mobilisation, traitement, distribution et gouvernance dans une seule chaîne.</p>
+              </li>
+            </ol>
           </div>
         </section>
 
-        <section className="home-section home-section-paper" id="modules">
-          <div className="home-wrap">
-            <p className="home-eyebrow">Nos modules</p>
-            <h2>Deux dimensions essentielles, un même écosystème.</h2>
-            <div className="home-modules">
-              <article className="home-module home-module-quality">
-                <img src="/home/quality-lab.jpg" alt="Paillasse de laboratoire et capteur, visuel illustratif d'une analyse d'eau." width="1200" height="900" loading="lazy" />
-                <div className="home-module-body">
-                  <p className="home-module-index">Module 01</p>
-                  <h3>Qualité de l'eau</h3>
-                  <p>Surveiller, analyser et évaluer la qualité des ressources hydriques grâce à une centralisation des mesures, des analyses de laboratoire et des outils intelligents de détection des anomalies.</p>
-                  <div className="home-preview" aria-hidden="true">
-                    <p><span>pH</span><b>7,4</b></p>
-                    <p><span>Oxygène</span><b>7,8</b></p>
-                    <p><span>Indice</span><b>78</b></p>
-                  </div>
-                  <ul className="home-caps">
-                    {QUALITY_CAPS.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                  <Link className="home-btn home-btn-line" to="/quality">Explorer le module</Link>
-                </div>
-              </article>
-              <article className="home-module home-module-storage">
-                <img src="/home/storage-dam.jpg" alt="Crête d'un barrage et retenue, visuel illustratif d'une infrastructure de stockage." width="1200" height="900" loading="lazy" />
-                <div className="home-module-body">
-                  <p className="home-module-index">Module 02</p>
-                  <h3>Stockage et réserves</h3>
-                  <p>Superviser les infrastructures de stockage, suivre les volumes disponibles, analyser les variations des réserves et anticiper les risques de pénurie.</p>
-                  <div className="home-preview" aria-hidden="true">
-                    <p><span>Stocké</span><b>631,40 hm³</b></p>
-                    <p><span>Capacité</span><b>1 135,51</b></p>
-                    <div className="home-fill"><i style={{ width: '55.6%' }} /></div>
-                  </div>
-                  <ul className="home-caps">
-                    {STORAGE_CAPS.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                  <Link className="home-btn home-btn-line" to="/storage">Explorer le module</Link>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section className="home-section" id="fonctionnalites">
+        <section className="home-section home-section-mist" id="fonctionnalites">
           <div className="home-wrap">
             <p className="home-eyebrow">Fonctionnalités</p>
-            <h2>Des outils intelligents pour mieux gérer les ressources en eau.</h2>
-            <div className="home-feature-grid">
-              {FEATURES.map((item) => (
-                <Link key={item.title} className="home-feature" to={item.to}>
-                  <item.icon aria-hidden="true" />
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                  <span className="home-feature-go">Ouvrir</span>
-                </Link>
-              ))}
-            </div>
+            <h2>Dix dimensions, un même réseau.</h2>
+            <p className="home-intro">Choisissez une dimension pour lire son rôle, ses fonctions et sa disponibilité.</p>
+            <Ecosystem />
           </div>
         </section>
 
-        <section className="home-section home-section-paper" aria-labelledby="lectures-titre">
+        <section className="home-section" id="modules">
           <div className="home-wrap">
-            <p className="home-eyebrow">Lectures</p>
-            <h2 id="lectures-titre">Trois façons d’entrer dans la démonstration.</h2>
-            <div className="home-situations">
-              {SITUATIONS.map((item) => (
-                <article key={item.title} className={`home-situation home-situation-${item.tone}`}>
-                  <p>{item.kicker}</p>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                  <Link to={item.to}>{item.label}</Link>
-                </article>
-              ))}
-            </div>
+            <p className="home-eyebrow">Modules accessibles</p>
+            <h2>Deux portes ouvertes dans la démonstration.</h2>
+            <p className="home-intro">La qualité de l’eau et les réserves sont explorables. Les autres dimensions restent dans le périmètre prévu de la plateforme.</p>
+            <article className="home-module">
+              <img src="/home/module-quality.jpg" alt="Illustration d’une station de surveillance et de traitement, avec bassins, capteurs et supervision." width="1200" height="900" />
+              <div>
+                <p className="home-module-index">Module 01 · Disponible</p>
+                <h3>Qualité de l’eau</h3>
+                <ul>
+                  <li>Surveillance des paramètres.</li>
+                  <li>Analyse des mesures.</li>
+                  <li>Détection des anomalies.</li>
+                  <li>Alertes et visualisation.</li>
+                </ul>
+                <Link className="home-btn home-btn-coral" to="/quality">Accéder au module</Link>
+              </div>
+            </article>
+            <article className="home-module home-module-flip">
+              <img src="/home/module-storage.jpg" alt="Illustration d’un barrage, d’une retenue et de ses conduites de mobilisation." width="1200" height="900" />
+              <div>
+                <p className="home-module-index">Module 02 · Disponible</p>
+                <h3>Stockage et réserves</h3>
+                <ul>
+                  <li>Suivi des réserves hydriques.</li>
+                  <li>Surveillance des niveaux.</li>
+                  <li>Analyse de l’évolution des stocks.</li>
+                  <li>Prévision et optimisation.</li>
+                </ul>
+                <Link className="home-btn home-btn-coral" to="/storage">Accéder au module</Link>
+              </div>
+            </article>
           </div>
         </section>
 
-        <section className="home-section" id="parcours" aria-labelledby="parcours-titre">
+        <section className="home-section home-section-mist" id="innovation" aria-labelledby="innovation-titre">
           <div className="home-wrap">
-            <p className="home-eyebrow">Parcours</p>
-            <h2 id="parcours-titre">De la donnée à la décision.</h2>
-            <ol className="home-steps">
-              {STEPS.map((item, index) => (
+            <p className="home-eyebrow">Infrastructure</p>
+            <h2 id="innovation-titre">Les technologies qui relient la chaîne.</h2>
+            <p className="home-intro">Une base commune porte les dix dimensions, sans en faire dix produits séparés.</p>
+            <ol className="home-tech">
+              {TECH.map((item) => (
                 <li key={item.title}>
-                  <span className="home-step-index">{String(index + 1).padStart(2, '0')}</span>
-                  <item.icon aria-hidden="true" />
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                 </li>
@@ -425,119 +423,38 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="home-section home-section-paper" aria-labelledby="publics-titre">
+        <section className="home-cta" aria-labelledby="acces-titre">
+          <Wave className="home-wave home-wave-top" />
           <div className="home-wrap">
-            <p className="home-eyebrow">Usages</p>
-            <h2 id="publics-titre">Chaque métier ouvre sa propre lecture.</h2>
-            <ul className="home-audiences">
-              {AUDIENCES.map((item) => (
-                <li key={item.title}>
-                  <Link to={item.to}>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="home-section" id="integration" aria-labelledby="integration-titre">
-          <div className="home-wrap">
-            <p className="home-eyebrow">Gestion intégrée</p>
-            <h2 id="integration-titre">La quantité ne suffit pas. La qualité compte aussi.</h2>
-            <p className="home-section-intro">
-              SAFWA rapproche les informations relatives aux volumes stockés et à la qualité des ressources pour offrir une vision plus complète de leur disponibilité et de leurs conditions d'utilisation.
-            </p>
-            <div className="home-diagram" role="img" aria-label="Ressources en eau, puis surveillance du stockage et surveillance de la qualité en parallèle, puis analyse croisée, évaluation de la disponibilité et aide à la décision.">
-              <div className="home-node">Ressources en eau</div>
-              <div className="home-stem" aria-hidden="true" />
-              <div className="home-bracket" aria-hidden="true" />
-              <div className="home-node-row">
-                <div className="home-node home-node-storage">Surveillance du stockage<small>Volumes, niveaux, bilans</small></div>
-                <div className="home-node home-node-quality">Surveillance de la qualité<small>Mesures, indices, écarts</small></div>
-              </div>
-              <div className="home-bracket is-join" aria-hidden="true" />
-              <div className="home-stem" aria-hidden="true" />
-              <div className="home-node">Analyse croisée</div>
-              <div className="home-stem" aria-hidden="true" />
-              <div className="home-node">Évaluation de la disponibilité</div>
-              <div className="home-stem" aria-hidden="true" />
-              <div className="home-node">Aide à la décision</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="home-section home-section-paper" id="innovation" aria-labelledby="innovation-titre">
-          <div className="home-wrap home-split">
-            <div>
-              <p className="home-eyebrow">Orientation</p>
-              <h2 id="innovation-titre">Vers une gestion de l'eau plus intelligente.</h2>
-              <p className="home-section-intro">
-                Ces orientations sont présentes dans l'environnement de démonstration. Les prévisions, l'assistant et les mesures capteur sont simulés.
-              </p>
-              <ul className="home-points">
-                {INNOVATION.map((item) => (
-                  <li key={item.title}>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <figure className="home-aside-photo">
-              <img src="/home/innovation-aerial.jpg" alt="Vue aérienne d'une retenue et de son rivage, visuel illustratif." width="1280" height="880" loading="lazy" />
-              <figcaption>Visuel illustratif. Aucun site réel n'est représenté.</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section className="home-section home-section-aqua" aria-labelledby="acces-titre">
-          <div className="home-wrap home-cta">
-            <div>
-              <h2 id="acces-titre">Découvrez une nouvelle approche de la gestion des ressources en eau.</h2>
-              <p className="home-section-intro">Explorez SAFWA et découvrez un environnement numérique conçu pour mieux surveiller, comprendre et gérer les ressources hydriques.</p>
-            </div>
-            <Link className="home-btn home-btn-primary" to="/app">Accéder à SAFWA</Link>
+            <h2 id="acces-titre">Construisons ensemble l’avenir intelligent de l’eau.</h2>
+            <Link className="home-btn home-btn-coral" to="/app">Accéder à SAFWA</Link>
           </div>
         </section>
       </main>
 
       <footer className="home-footer" id="contact">
         <div className="home-wrap home-footer-grid">
-          <div className="home-footer-brand">
+          <div>
             <a className="home-brand" href="#accueil">
               <Mark />
-              <span>
-                <span className="home-brand-name">SAFWA</span>
-                <span className="home-brand-sub">Intelligent Water Management</span>
-              </span>
+              <span className="home-brand-name">SAFWA</span>
             </a>
-            <p>Écosystème numérique de démonstration pour la qualité de l'eau et le stockage des réserves.</p>
+            <p>De la pluie au consommateur.</p>
           </div>
-          <div>
-            <h2>Navigation</h2>
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.id}><a href={item.href}>{item.label}</a></li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2>Modules</h2>
-            <ul>
-              <li><Link to="/quality">Qualité de l'eau</Link></li>
-              <li><Link to="/storage">Stockage et réserves</Link></li>
-              <li><Link to="/app">Plateforme</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h2>Contact</h2>
-            <p>Aucun téléphone ni réseau social n'est publié pour cette démonstration. L'accès se fait par la plateforme.</p>
+          <nav aria-label="Pied de page">
+            {NAV.map((item) => (
+              <a key={item.id} href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+          <div className="home-footer-links">
+            <Link to="/quality">Qualité de l’eau</Link>
+            <Link to="/storage">Stockage et réserves</Link>
+            <Link to="/app">Plateforme</Link>
           </div>
         </div>
-        <div className="home-wrap">
-          <p className="home-legal">© 2026 SAFWA — Tous droits réservés.</p>
+        <div className="home-wrap home-legal">
+          <p>Aucun téléphone ni réseau social n’est publié. L’accès se fait par la plateforme.</p>
+          <p>© 2026 SAFWA</p>
         </div>
       </footer>
     </div>
