@@ -277,7 +277,6 @@ html:has(.safwa-home) {
   border-radius: 999px;
 }
 
-.home-lang span,
 .home-lang button {
   min-width: 32px;
   border: 0;
@@ -286,6 +285,7 @@ html:has(.safwa-home) {
   color: rgb(255 255 255 / 0.7);
   font: 600 12px Outfit, Inter, sans-serif;
   padding: 4px 6px;
+  cursor: pointer;
 }
 
 .home-lang .is-current {
@@ -293,8 +293,16 @@ html:has(.safwa-home) {
   color: var(--deep);
 }
 
-.home-lang button:disabled {
-  cursor: not-allowed;
+.safwa-home.is-ar,
+.safwa-home.is-ar h1,
+.safwa-home.is-ar h2,
+.safwa-home.is-ar h3,
+.safwa-home.is-ar .home-orbit-node,
+.safwa-home.is-ar .home-hero-copy,
+.safwa-home.is-ar .home-kicker,
+.safwa-home.is-ar .home-lead,
+.safwa-home.is-ar .home-btn {
+  font-family: "Noto Sans Arabic", Outfit, Inter, sans-serif;
 }
 
 .home-nav-toggle {
@@ -331,8 +339,7 @@ html:has(.safwa-home) {
   width: 108%;
   height: 112%;
   object-fit: cover;
-  object-position: right center;
-  animation: home-float 8s ease-in-out infinite;
+  object-position: 70% center;
 }
 
 .home-hero-shade {
@@ -720,11 +727,37 @@ html:has(.safwa-home) {
   color: #9a4b1f;
 }
 
+.home-modules-stage {
+  margin-top: 32px;
+}
+
+.home-modules-stage.has-cycle {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
 .home-module-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  margin-top: 32px;
+}
+
+.home-modules-stage.has-cycle .home-module-grid {
+  grid-template-columns: 1fr;
+  max-height: calc(100svh - var(--nav-h) - 32px);
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.home-modules-cycle {
+  position: sticky;
+  top: calc(var(--nav-h) + 12px);
+}
+
+.home-module-card.is-selected {
+  border-color: var(--coral);
 }
 
 .home-module-card {
@@ -1040,8 +1073,19 @@ html:has(.safwa-home) {
     grid-template-columns: 1fr;
   }
 
+  .home-modules-stage.has-cycle,
+  .home-module-grid {
+    grid-template-columns: 1fr;
+  }
+
   .home-module-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .home-modules-stage.has-cycle .home-module-grid {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
 
   .home-orbit {
@@ -1091,6 +1135,8 @@ html:has(.safwa-home) {
   }
 
   .home-orbit,
+  .home-modules-stage.has-cycle,
+  .home-modules-stage.has-cycle .home-module-grid,
   .home-module-grid {
     grid-template-columns: 1fr;
   }
